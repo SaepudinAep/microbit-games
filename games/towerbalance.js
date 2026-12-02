@@ -13,7 +13,7 @@
 
 const CANVAS_WIDTH        = 1280;
 const CANVAS_HEIGHT       = 720;
-const GAME_DURATION_SEC   = 90;
+const GAME_DURATION_SEC   = 60;
 const COUNTDOWN_SEC       = 3;
 const FINISH_DELAY_MS     = 650;
 const MAX_DT              = 0.05;
@@ -108,7 +108,7 @@ export default {
   name: 'Menara Seimbang (Tower Balance)',
   icon: '🏗️',
   tag: 'Retro',
-  description: 'Jatuhkan balok dari ayunan crane untuk membangun menara tertinggi! Raih PAS emas, jaga keseimbangan, hadapi angin dalam 90 detik.',
+  description: 'Jatuhkan balok dari ayunan crane untuk membangun menara tertinggi! Raih PAS emas, jaga keseimbangan, hadapi angin dalam 60 detik.',
   modes: [
     { id: '1p', label: '1 Player', sub: 'Solo', players: 1 },
     { id: '2p', label: '2 Player', sub: 'Duel Menara', players: 2 },

@@ -10,7 +10,7 @@
 | **Registry** | `games/index.js` (`export const games`) |
 | **Dokumen induk** | [06-games-catalog.md](../06-games-catalog.md) |
 
-Permainan arkade menyusun menara berorientasi vertikal per jalur pemain di kanvas standar `1280 × 720 px` (`16:9 Landscape`). Pemain menjatuhkan balok dari ayunan crane bandul, menyeimbangkan tumpukan menara, mengejar pendaratan **PAS** emas, memanfaatkan balok baja (*Steel Block*), dan menahan hembusan angin pada ketinggian tinggi selama 90 detik.
+Permainan arkade menyusun menara berorientasi vertikal per jalur pemain di kanvas standar `1280 × 720 px` (`16:9 Landscape`). Pemain menjatuhkan balok dari ayunan crane bandul, menyeimbangkan tumpukan menara, mengejar pendaratan **PAS** emas, memanfaatkan balok baja (*Steel Block*), dan menahan hembusan angin pada ketinggian tinggi selama maksimal 60 detik.
 
 ---
 
@@ -19,8 +19,8 @@ Permainan arkade menyusun menara berorientasi vertikal per jalur pemain di kanva
 | `id` | Label | Sub | `players` | Aturan Penilaian Akhir |
 |---|---|---|---|---|
 | `1p` | 1 Player | Solo | 1 | Evaluasi **1–3 Bintang** berdasarkan skor & tinggi lantai saat waktu habis |
-| `2p` | 2 Player | Duel Menara | 2 | Pemenang adalah pemain dengan skor tertinggi saat 90 detik berakhir |
-| `4p` | 4 Player | Pesta Berempat | 4 | Pemenang adalah pemain dengan skor tertinggi saat 90 detik berakhir |
+| `2p` | 2 Player | Duel Menara | 2 | Pemenang adalah pemain dengan skor tertinggi saat batas 60 detik berakhir |
+| `4p` | 4 Player | Pesta Berempat | 4 | Pemenang adalah pemain dengan skor tertinggi saat batas 60 detik berakhir |
 
 ---
 
@@ -44,7 +44,7 @@ Warna identitas tiap slot pemain:
 | Aspek | Nilai | Keterangan |
 |---|---|---|
 | **Canvas** | `1280 × 720 px` | Standar 16:9 Landscape; HUD jalur ditempatkan di `y = 54 px` (aman dari tombol `#quit` & kontrol kanan atas) |
-| **Durasi Permainan** | `90 detik` | Hitung mundur bersama setelah fase siap (`waiting`) dan hitung mundur `3-2-1` |
+| **Durasi Permainan** | Maksimal `60 detik` | Dimulai saat permainan aktif setelah fase siap (`waiting`) dan hitung mundur `3-2-1`; permainan boleh selesai lebih awal bila kondisi selesai tercapai |
 | **Ukuran Balok Standar** | `96 × 38 px` | Balok gedung retro sesuai warna slot pemain |
 | **Ukuran Steel Block** | `114 × 38 px` | Muncul setiap kelipatan 5 lantai (`L5, L10, L15, ...`); lebih lebar untuk membantu stabilitas |
 | **Gravitasi Jatuh** | `980 px/dtk²` | Kecepatan awal turun `-130 px/dtk` dengan batas `dt <= 0.05 dtk` |
@@ -59,7 +59,7 @@ Warna identitas tiap slot pemain:
 
 ### Ambang Bintang Mode Solo (1P)
 
-Pada mode `1p`, saat waktu 90 detik habis pemain memperoleh peringkat bintang:
+Pada mode `1p`, saat batas waktu 60 detik habis pemain memperoleh peringkat bintang:
 - **⭐⭐⭐ (3 Bintang):** `skor >= 800` atau tinggi akhir `>= 20` lantai.
 - **⭐⭐ (2 Bintang):** `skor >= 400` atau tinggi akhir `>= 12` lantai.
 - **⭐ (1 Bintang):** `skor < 400` dan tinggi akhir `< 12` lantai.
