@@ -8,7 +8,7 @@
 | **File** | `games/sumoarena.js` |
 | **Dokumen induk** | [06-games-catalog.md](../06-games-catalog.md) |
 
-Permainan arkade aksi adu dorong multi-pemain (2 atau 4 pemain). Seluruh pemain mengendalikan bola petarung sumo di atas panggung bundar (*dohyo*) berpusat di `(640, 400)`. Pemain harus mendorong lawan keluar dari panggung ke dalam jurang sebelum panggung mengecil dan sebelum terdorong keluar.
+Permainan arkade aksi adu dorong (1P vs AI, 2P, atau 4P). Seluruh pemain mengendalikan bola petarung sumo di atas panggung bundar (*dohyo*) berpusat di `(640, 400)`. Pemain harus mendorong lawan keluar dari panggung ke dalam jurang sebelum panggung mengecil dan sebelum terdorong keluar.
 
 Game ini mengusung desain **antarmuka bersih tanpa menu opsi**: peraturan berlangsung otomatis dalam **3 ronde** kompetisi penuh (ditambah satu ronde penentu / *sudden death* bila terjadi skor seri di puncak).
 

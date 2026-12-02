@@ -33,7 +33,8 @@ microbit-games/
 │   ├── index.js            # Registry daftar game yang aktif
 │   ├── pingpong.js         # Implementasi game Ping Pong (1P & 2P)
 │   ├── ...                 # Modul game katalog lainnya (lihat 06-games-catalog.md)
-│   └── towerbalance.js     # Implementasi game Menara Seimbang (1P, 2P & 4P)
+│   ├── towerbalance.js     # Implementasi game Menara Seimbang (1P, 2P & 4P)
+│   └── frogger.js          # Implementasi game Katak Menyeberang (1P, 2P & 4P)
 ├── plan/                   # Dokumentasi master plan & sektor teknis
 │   ├── README.md           # Dokumen master indeks & ringkasan rencana
 │   ├── 01-core-kernel.md   # Spesifikasi Core Kernel & Lapisan BLE
@@ -45,7 +46,8 @@ microbit-games/
 │   └── games/              # Dokumentasi individual per game
 │       ├── pingpong.md     # Ping Pong
 │       ├── ...             # Dokumentasi game katalog lainnya
-│       └── towerbalance.md # Menara Seimbang (Tower Balance)
+│       ├── towerbalance.md # Menara Seimbang (Tower Balance)
+│       └── frogger.md      # Katak Menyeberang (Frogger)
 └── README.md               # Panduan cepat menjalankan proyek
 ```
 
@@ -63,7 +65,7 @@ Setiap sektor didokumentasikan secara mandiri dan mendalam di dalam folder ini:
 | [04-firmware-microbit.md](04-firmware-microbit.md) | Konfigurasi MakeCode micro:bit v1/v2, mapping tombol & akselerometer (gesture tilt) ke perintah `0#`-`9#`, penanganan feedback haptic/audio RX (`!#`), dan panduan troubleshooting flashing. |
 | [05-future-roadmap-and-features.md](05-future-roadmap-and-features.md) | Rencana pengembangan game baru (Tank Battle 2v2, Tug of War, Maze Runner), Web Audio FX di browser, fitur auto-reconnect BLE, export/save telemetry log, dan persiapan untuk deployment kelas. |
 | [06-games-catalog.md](06-games-catalog.md) | Indeks & ringkasan katalog game aktif; menautkan ke dokumentasi individual tiap game di `plan/games/`. |
-| [games/](games/) | Dokumentasi **individual** per game (lihat daftar lengkap pada `06-games-catalog.md`, termasuk `pingpong.md`, ..., `petualangkoin.md`, dan `towerbalance.md`) mencakup mode, kontrol, mekanik, fisika, dan audio. |
+| [games/](games/) | Dokumentasi **individual** per game (lihat daftar lengkap pada `06-games-catalog.md`, termasuk `pingpong.md`, ..., `petualangkoin.md`, `towerbalance.md`, dan `frogger.md`) mencakup mode, kontrol, mekanik, fisika, dan audio. |
 
 ---
 

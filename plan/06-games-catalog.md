@@ -26,6 +26,7 @@ Dokumen ini adalah **indeks/registry** game yang terdaftar di platform (`games/i
 | 15 | `bomberman` | Bomberman | 💣 | 1P (vs AI), 2P, 4P | `games/bomberman.js` | [plan/games/bomberman.md](games/bomberman.md) |
 | 16 | `petualangkoin` | Petualang Koin | 🪙 | 1P, 2P, 4P | `games/petualangkoin.js` | [plan/games/petualangkoin.md](games/petualangkoin.md) |
 | 17 | `towerbalance` | Menara Seimbang (Tower Balance) | 🏗️ | 1P, 2P, 4P | `games/towerbalance.js` | [plan/games/towerbalance.md](games/towerbalance.md) |
+| 18 | `frogger` | Katak Menyeberang (Frogger) | 🐸 | 1P, 2P, 4P | `games/frogger.js` | [plan/games/frogger.md](games/frogger.md) |
 
 > **Konvensi umum** (lihat `01-core-kernel.md`): kernel meneruskan angka standar `0#`–`9#` + `99#` berlabel pemain;
 > **arti angka bersifat milik tiap game** (*deterministic commands*). Semua game memakai ready-state: permainan
@@ -179,7 +180,7 @@ Endless *runner* horizontal dalam orientasi **Landscape 16:9 (1280x720)**, diopt
 
 ## 6. Flappy Bird (games/flappybird.js)
 
-Permainan arkade terbang bersama (*multiplayer shared arena*). Seluruh burung pemain terbang bersama di satu arena yang sama melewati celah pipa ber-seed RNG. Mendukung 1 hingga 4 pemain, aturan paten 3 nyawa, bermain penuh sampai semua gugur, serta kepakan flap pada perintah `5#`, `3#`, atau `4#`. Rincian: [plan/games/flappybird.md](games/flappybird.md).
+Permainan arkade terbang bersama (*multiplayer shared arena*). Seluruh burung pemain terbang bersama di satu arena yang sama melewati celah pipa ber-seed RNG. Mendukung 1 hingga 4 pemain, aturan paten 5 nyawa, bermain penuh sampai semua gugur, serta kepakan flap pada perintah `5#`, `3#`, atau `4#`. Rincian: [plan/games/flappybird.md](games/flappybird.md).
 
 ---
 
@@ -205,13 +206,13 @@ Permainan aksi reaksi menangkap bintang jatuh multi-pemain (1, 2, atau 4 pemain)
 
 ## 9. Sumo Arena (games/sumoarena.js)
 
-Permainan aksi adu dorong multi-pemain (2 atau 4 pemain) di atas panggung bundar mengecil. Dilengkapi dorongan arah, dash kejut berkecepatan 700 px/dtk, tabrakan elastis impuls massa, dan sistem 3 ronde (dengan ronde penentu bila seri). Rincian: [plan/games/sumoarena.md](games/sumoarena.md).
+Permainan aksi adu dorong multi-pemain (1P vs AI, 2P, atau 4P) di atas panggung bundar mengecil. Dilengkapi dorongan arah, dash kejut berkecepatan 700 px/dtk, tabrakan elastis impuls massa, dan sistem 3 ronde (dengan ronde penentu bila seri). Rincian: [plan/games/sumoarena.md](games/sumoarena.md).
 
 ---
 
 ## 10. Tarik Tambang (games/tugofwar.js)
 
-Permainan pesta adu kekuatan dan koordinasi multi-pemain (2 atau 4 pemain) menarik tali tambang horizontal. Menghadirkan format turnamen Best of 3 Ronde, bonus kekompakan 1.5× saat rekan setim menarik bersamaan (200 ms), penentuan sudden death bila seri saat batas waktu 45 detik habis, serta visual bilah ketegangan di bawah layar. Rincian: [plan/games/tugofwar.md](games/tugofwar.md).
+Permainan pesta adu kekuatan dan koordinasi multi-pemain (1P vs AI, 2P, atau 4P) menarik tali tambang horizontal. Menghadirkan format turnamen Best of 3 Ronde, bonus kekompakan 1.5× saat rekan setim menarik bersamaan (200 ms), penentuan sudden death bila seri saat batas waktu 45 detik habis, serta visual bilah ketegangan di bawah layar. Rincian: [plan/games/tugofwar.md](games/tugofwar.md).
 
 ---
 
@@ -254,6 +255,12 @@ Permainan petualangan platformer aksi retro multi-pemain (1, 2, atau 4 pemain) d
 ## 17. Menara Seimbang (Tower Balance) (games/towerbalance.js)
 
 Permainan menyusun menara arkade retro multi-pemain (1, 2, atau 4 pemain) di kanvas 1280x720 dengan tata letak jalur vertikal adaptif per pemain aktif dan garis pemisah jelas. Menampilkan crane bandul pembawa balok, gravitasi dan koreksi udara (`3#`/`4#`), pendaratan **PAS** (`<10 px`, snap + efek emas + `+50` + pulihkan kemiringan), pendaratan off-center (`>=35%` overlap, `+20` + akumulasi bias/wobble pada meter stabilitas hijau/kuning/merah), mekanika roboh 3 lantai teratas (`<35%` overlap atau kemiringan `>25°`, `-30`, tegakkan sisa menara tanpa game over), balok **Steel** lebih lebar tiap kelipatan 5 lantai (`+100` & meredam wobble), hembusan angin ringan mulai lantai 10, kamera scroll independen setelah 5 lantai dengan latar berjenjang (rumput, kota, awan, bintang), batas waktu maksimal 60 detik, evaluasi 1–3 bintang pada mode Solo, serta efek suara chiptune 8-bit square-wave. Rincian: [plan/games/towerbalance.md](games/towerbalance.md).
+
+## 18. Katak Menyeberang (Frogger) (`games/frogger.js`)
+
+Permainan menyeberang jalan dan sungai bersama untuk 1, 2, atau 4 pemain di kanvas 1280×720. Katak bergerak satu petak dengan jeda 0,22 detik, menghindari empat jalur kendaraan, menumpangi batang kayu dan kura-kura yang kadang menyelam, mengumpulkan lalat bonus +50 di pulau tengah, serta mengisi lima kolam teratai. Setiap pemain memiliki 3 nyawa, kebal 2 detik setelah kehilangan nyawa, dan batas permainan maksimal 60 detik; langkah maju memberi +10, kolam +100, dan gelombang penuh memberi bonus +200 serta sedikit menaikkan kecepatan. P1 menggunakan WASD dan P2 panah saat dua slot keyboard dipakai; P3–P4 memakai micro:bit. Rincian: [plan/games/frogger.md](games/frogger.md).
+
+---
 
 ## Panduan Menjaga Dokumentasi
 

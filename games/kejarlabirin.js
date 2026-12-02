@@ -604,8 +604,11 @@ class GameEngine {
       ? kernel.on('input', ({ player, cmd }) => this.handleInput(player, cmd))
       : null;
 
-    // Keyboard Fallback Lokal
-    this.setupKeyboardFallback();
+    // Keyboard Fallback Lokal (hanya bila dijalankan mandiri di luar kernel platform)
+    this.onKeyDown = null;
+    if (!(kernel && typeof kernel.filled === 'function')) {
+      this.setupKeyboardFallback();
+    }
 
     // Klik Canvas untuk Mulai
     this.onCanvasClick = () => {
@@ -1090,7 +1093,7 @@ class GameEngine {
       this.ctx.font = '14px sans-serif';
       this.ctx.fillStyle = '#94A3B8';
       this.ctx.fillText('Kontrol: Atas (1), Bawah (2), Kiri (3), Kanan (4)  |  Datar (0) = Jalan Terus', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 35);
-      this.ctx.fillText('P1: W / A / S / D  |  P2: Tombol Panah (Up/Down/Left/Right)', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 65);
+      this.ctx.fillText('Keyboard: 1P bebas Panah/WASD  |  2P: P1 Panah, P2 WASD', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 65);
 
       this.ctx.font = '13px sans-serif';
       this.ctx.fillStyle = '#FDE047';

@@ -316,5 +316,26 @@ if (sndBtn) {
   updateSnd();
 }
 
+function syncHomeShowcase(){
+  const grid = $('#home .showcase-grid');
+  if (!grid) return;
+  const existing = new Set(Array.from(grid.querySelectorAll('.sc-name')).map(n => n.textContent.trim().toLowerCase()));
+  games.forEach(g => {
+    const shortName = g.name.replace(/\s*\(.*?\)\s*$/, '').trim();
+    if (existing.has(g.name.toLowerCase()) || existing.has(shortName.toLowerCase())) return;
+    const maxP = Math.max(...g.modes.map(m => m.players));
+    const minP = Math.min(...g.modes.map(m => m.players));
+    const pLabel = minP === maxP ? `${maxP}P` : `${minP}–${maxP}P`;
+    const card = el('div', 'showcase-card');
+    card.append(
+      el('span', 'sc-icon', g.icon || '🎮'),
+      el('span', 'sc-name', shortName),
+      el('span', 'sc-desc', g.tag ? `${pLabel} • ${g.tag}` : pLabel)
+    );
+    grid.append(card);
+  });
+}
+
 initMonitor(Kernel);
+syncHomeShowcase();
 renderSlots();

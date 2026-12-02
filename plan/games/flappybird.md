@@ -10,7 +10,7 @@
 
 Permainan arkade terbang bersama (*multiplayer shared arena*). Semua burung pemain terbang di arena yang sama melewati rintangan celah pipa yang identik secara simultan tanpa saling bertabrakan. 
 
-Game ini mengusung desain **antarmuka bersih tanpa menu opsi**: peraturan paten **3 nyawa** dan permainan berlangsung penuh sampai **seluruh pemain gugur** (pemain yang bertahan paling lama terus bermain sendirian mengumpulkan skor maksimal).
+Game ini mengusung desain **antarmuka bersih tanpa menu opsi**: peraturan paten **5 nyawa** dan permainan berlangsung penuh sampai **seluruh pemain gugur** (pemain yang bertahan paling lama terus bermain sendirian mengumpulkan skor maksimal).
 
 ---
 

@@ -859,6 +859,8 @@ class Player {
 class GameEngine {
   constructor(canvas, kernel, players, mode, finish, audio) {
     this.canvas = canvas;
+    this.canvas.width = CANVAS_WIDTH;
+    this.canvas.height = CANVAS_HEIGHT;
     this.ctx = canvas.getContext('2d');
     this.kernel = kernel;
     this.playerSlots = players;
@@ -882,6 +884,8 @@ class GameEngine {
 
     this.lastTime = performance.now();
     this.running = true;
+    this.rafId = 0;
+    this.finishTimeoutId = null;
 
     this.safeAudio('start');
   }
@@ -1080,7 +1084,8 @@ class GameEngine {
     if (this.state === 'ended') return;
     this.state = 'ended';
 
-    setTimeout(() => {
+    this.finishTimeoutId = setTimeout(() => {
+      if (!this.running) return;
       let finishText = '';
       if (this.players.length === 1) {
         const p1 = this.players[0];
@@ -1430,7 +1435,7 @@ class GameEngine {
     this.update(dt);
     this.render();
 
-    requestAnimationFrame(ts => this.loop(ts));
+    this.rafId = requestAnimationFrame(ts => this.loop(ts));
   }
 }
 
@@ -1459,40 +1464,46 @@ export default {
       engine.handleInput(player, cmd);
     });
 
-    // Keyboard Fallback Handler (P1 WASD/Space, P2 Panah/Enter)
-    const onKeyDown = e => {
-      // Player 1
-      if (e.key === 'a' || e.key === 'A') engine.handleInput(1, '3');
-      else if (e.key === 'd' || e.key === 'D') engine.handleInput(1, '4');
-      else if (e.key === 'w' || e.key === 'W' || e.key === ' ') engine.handleInput(1, '1');
-      else if (e.key === 's' || e.key === 'S') engine.handleInput(1, '2');
+    // Pasang keyboard fallback HANYA jika dijalankan mandiri di luar kernel platform
+    const isPlatformKernel = kernel && typeof kernel.filled === 'function';
+    let onKeyDown = null;
+    let onKeyUp = null;
+    if (!isPlatformKernel) {
+      onKeyDown = e => {
+        // Player 1
+        if (e.key === 'a' || e.key === 'A') engine.handleInput(1, '3');
+        else if (e.key === 'd' || e.key === 'D') engine.handleInput(1, '4');
+        else if (e.key === 'w' || e.key === 'W' || e.key === ' ') engine.handleInput(1, '1');
+        else if (e.key === 's' || e.key === 'S') engine.handleInput(1, '2');
 
-      // Player 2
-      if (e.key === 'ArrowLeft') engine.handleInput(2, '3');
-      else if (e.key === 'ArrowRight') engine.handleInput(2, '4');
-      else if (e.key === 'ArrowUp') engine.handleInput(2, '1');
-      else if (e.key === 'ArrowDown') engine.handleInput(2, '2');
-      else if (e.key === 'Enter') engine.handleInput(2, '1');
+        // Player 2
+        if (e.key === 'ArrowLeft') engine.handleInput(2, '3');
+        else if (e.key === 'ArrowRight') engine.handleInput(2, '4');
+        else if (e.key === 'ArrowUp') engine.handleInput(2, '1');
+        else if (e.key === 'ArrowDown') engine.handleInput(2, '2');
+        else if (e.key === 'Enter') engine.handleInput(2, '1');
 
-      if (e.key === 'Enter' || e.key === ' ') {
-        if (engine.state === 'countdown') engine.countdownTimer = 0;
-      }
-    };
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (engine.state === 'countdown') engine.countdownTimer = 0;
+        }
+      };
 
-    const onKeyUp = e => {
-      if (e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D') engine.handleInput(1, '0');
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') engine.handleInput(2, '0');
-    };
+      onKeyUp = e => {
+        if (e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D') engine.handleInput(1, '0');
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') engine.handleInput(2, '0');
+      };
+
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+    }
 
     const onClick = () => {
       if (engine.state === 'countdown') engine.countdownTimer = 0;
     };
 
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
     canvas.addEventListener('click', onClick);
 
-    requestAnimationFrame(ts => {
+    engine.rafId = requestAnimationFrame(ts => {
       engine.lastTime = ts;
       engine.loop(ts);
     });
@@ -1500,9 +1511,11 @@ export default {
     return {
       stop() {
         engine.running = false;
+        if (engine.rafId) cancelAnimationFrame(engine.rafId);
+        if (engine.finishTimeoutId !== null) clearTimeout(engine.finishTimeoutId);
         offInput();
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
+        if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+        if (onKeyUp) window.removeEventListener('keyup', onKeyUp);
         canvas.removeEventListener('click', onClick);
       }
     };

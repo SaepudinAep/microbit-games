@@ -84,6 +84,8 @@ export default {
     let obsInterval = OBS_INTERVAL_START;
     let elapsed    = 0;      // waktu bermain (dtk)
     let frameId    = null;
+    let finishTimeoutId = null;
+    let stopped    = false;
     let lastTime   = null;
 
     let obstacles  = [];
@@ -203,7 +205,8 @@ export default {
       const maxSurvived = Math.max(...cars.map(c => c.survived));
       const winners = cars.filter(c => Math.abs(c.survived - maxSurvived) < 0.08);
 
-      setTimeout(() => {
+      finishTimeoutId = setTimeout(() => {
+        if (stopped) return;
         if (solo) {
           finish(`Bertahan ${cars[0].survived.toFixed(1)} detik! 🏁`);
         } else {
@@ -470,7 +473,9 @@ export default {
     // =====================================================
     return {
       stop() {
+        stopped = true;
         cancelAnimationFrame(frameId);
+        if (finishTimeoutId !== null) clearTimeout(finishTimeoutId);
         off();
         canvas.removeEventListener('click', onCanvasClick);
       }
