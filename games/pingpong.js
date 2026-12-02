@@ -36,8 +36,9 @@ export default {
     const x = canvas.getContext('2d');
     const solo = mode.players === 1;
 
-    // Ambil preferensi kecepatan in-game yang tersimpan di localStorage (default: normal)
-    const SPEED_KEYS = ['slow', 'normal', 'fast'];
+    // Ambil preferensi level/kecepatan in-game yang tersimpan di localStorage (default: normal)
+    const LEVEL_CMD = { '3': 'slow', '5': 'normal', '4': 'fast' };
+    const LEVEL_NAMES = { slow: 'Mudah', normal: 'Normal', fast: 'Hard' };
     let currentSpeedKey = 'normal';
     try {
       const saved = localStorage.getItem('opt_pingpong_speed');
@@ -58,11 +59,18 @@ export default {
       aiSpeed = SPEED_PRESETS[key].ai;
     }
 
-    // Tombol pemilihan kecepatan in-game di layar overlay siap
+    function selectSpeed(key){
+      if (!SPEED_PRESETS[key]) return;
+      applySpeedPreset(key);
+      try { localStorage.setItem('opt_pingpong_speed', key); } catch(_){}
+      audio?.play('click');
+    }
+
+    // Tombol pemilihan level in-game di layar overlay siap (3 = Mudah, 5 = Normal, 4 = Hard)
     const speedButtons = [
-      { key: 'slow',   label: 'Lambat', x: 121,       y: H / 2 - 25, w: 110, h: 44 },
-      { key: 'normal', label: 'Normal', x: 121 + 124, y: H / 2 - 25, w: 110, h: 44 },
-      { key: 'fast',   label: 'Cepat',  x: 121 + 248, y: H / 2 - 25, w: 110, h: 44 }
+      { key: 'slow',   label: 'Mudah (3)',  x: 96,       y: H / 2 - 25, w: 126, h: 46 },
+      { key: 'normal', label: 'Normal (5)', x: 96 + 141, y: H / 2 - 25, w: 126, h: 46 },
+      { key: 'fast',   label: 'Hard (4)',   x: 96 + 282, y: H / 2 - 25, w: 126, h: 46 }
     ];
 
     const slotToPaddle = {};
@@ -147,14 +155,13 @@ export default {
       x.fillText(solo ? 'Kamu' : 'Player 1', W / 2, H - 14);
       x.fillText(solo ? 'Komputer' : 'Player 2', W / 2, 30);
 
-      // Indikator kecepatan bola aktif di garis tengah lapangan
+      // Indikator level aktif di garis tengah lapangan
       x.font = '600 15px Fredoka, system-ui, sans-serif';
       x.textAlign = 'left';
       x.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      const activeSpeedLabel = currentSpeedKey === 'slow' ? '⚡ Bola: Lambat' : currentSpeedKey === 'fast' ? '⚡ Bola: Cepat' : '⚡ Bola: Normal';
-      x.fillText(activeSpeedLabel, 24, H / 2 - 14);
+      x.fillText(`⚡ Level: ${LEVEL_NAMES[currentSpeedKey] || 'Normal'}`, 24, H / 2 - 14);
 
-      // Tampilan overlay menunggu aba-aba Player 1 & Pemilihan Kecepatan Bola In-Game
+      // Tampilan overlay menunggu aba-aba Player 1 & Pemilihan Level In-Game
       if (!st.ready) {
         const bx = 30, by = H / 2 - 135, bw = W - 60, bh = 270;
         x.save();
@@ -169,10 +176,10 @@ export default {
         x.font = '700 28px Fredoka, system-ui, sans-serif';
         x.fillText('SIAP BERMAIN?', W / 2, H / 2 - 82);
 
-        // Judul Pilihan Kecepatan
+        // Judul Pilihan Level
         x.font = '600 15px Fredoka, system-ui, sans-serif';
         x.fillStyle = '#94a3b8';
-        x.fillText('PILIH KECEPATAN BOLA:', W / 2, H / 2 - 46);
+        x.fillText('PILIH LEVEL (3=Mudah, 5=Normal, 4=Hard):', W / 2, H / 2 - 46);
 
         // Tombol-Tombol Kecepatan Bola In-Game
         speedButtons.forEach(btn => {
@@ -214,30 +221,15 @@ export default {
       raf = requestAnimationFrame(loop);
     }
 
-    // Masukan: 99 = mulai dari Player 1, 1 atau 3 = kiri, 2 atau 4 = kanan, 0 = berhenti.
+    // Masukan: saat standby: 99 = mulai P1, 3 = Mudah, 5 = Normal, 4 = Hard; saat bermain: 1/3 = kiri, 2/4 = kanan, 0 = berhenti.
     const off = kernel.on('input', ({player, cmd}) => {
       if (!st.ready) {
         if (player === players[0] && cmd === '99') {
           beginGame();
           return;
         }
-        // Ganti opsi kecepatan via tombol arah micro:bit atau keyboard di layar standby
-        if (cmd === '1' || cmd === '3') {
-          const idx = SPEED_KEYS.indexOf(currentSpeedKey);
-          if (idx > 0) {
-            applySpeedPreset(SPEED_KEYS[idx - 1]);
-            try { localStorage.setItem('opt_pingpong_speed', currentSpeedKey); } catch(_){}
-            audio?.play('click');
-          }
-          return;
-        }
-        if (cmd === '2' || cmd === '4') {
-          const idx = SPEED_KEYS.indexOf(currentSpeedKey);
-          if (idx < SPEED_KEYS.length - 1) {
-            applySpeedPreset(SPEED_KEYS[idx + 1]);
-            try { localStorage.setItem('opt_pingpong_speed', currentSpeedKey); } catch(_){}
-            audio?.play('click');
-          }
+        if (LEVEL_CMD[cmd]) {
+          selectSpeed(LEVEL_CMD[cmd]);
           return;
         }
         return;
@@ -261,10 +253,8 @@ export default {
 
         for (const btn of speedButtons) {
           if (cx >= btn.x && cx <= btn.x + btn.w && cy >= btn.y && cy <= btn.y + btn.h) {
-            applySpeedPreset(btn.key);
-            try { localStorage.setItem('opt_pingpong_speed', btn.key); } catch(_){}
-            audio?.play('click');
-            return; // Klik tombol kecepatan: hanya ganti kecepatan, jangan mulai game
+            selectSpeed(btn.key);
+            return; // Klik tombol level: hanya ganti level, jangan mulai game
           }
         }
       }
