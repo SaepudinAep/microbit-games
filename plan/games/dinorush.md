@@ -43,7 +43,7 @@ Game ini mengusung desain **antarmuka bersih tanpa menu opsi**: peraturan paten 
 | **Kecepatan** | Mulai `240 px/dtk`, akselerasi `10 px/dtk²`, maks `680 px/dtk` | Bertambah seiring durasi bertahan |
 | **Satuan Jarak** | `METER = 70 px` | Konstanta bernama untuk konversi skor |
 | **Rintangan** | Kaktus tunggal & ganda ber-seed RNG | Identik di semua lintasan |
-| **Gap Minimum** | `kecepatan × 1.25 dtk` | Menjamin rintangan selalu mungkin dilewati secara teoritis |
+| **Jeda Spawn** | Minimum `1.25 dtk` berbasis waktu, variasi hingga `2.375 dtk`; rintangan pertama setelah `2.8 dtk` | Tetap konsisten saat kecepatan lintasan meningkat, memberi waktu untuk mendarat dan bersiap melompat lagi |
 | **Warna Slot** | P1 `#4b83ff`, P2 `#ff9a2e`, P3 `#3ccf8e`, P4 `#b98cff` | Mengikuti nomor slot fisik controller |
 
 ---

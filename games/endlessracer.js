@@ -122,7 +122,8 @@ export default {
       }
       lastLane = lane;
 
-      const x = ROAD_LEFT + lane * LANE_W + (LANE_W - OBS_W) / 2;
+      const laneLeft = ROAD_LEFT + lane * LANE_W;
+      const x = laneLeft + Math.random() * (LANE_W - OBS_W);
       obstacles.push({
         x,
         y: -OBS_H - 10,

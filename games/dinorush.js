@@ -47,7 +47,8 @@ const CACTUS_S_W     = 24;  // px lebar kaktus tunggal pada s = 1
 const CACTUS_S_H     = 44;  // px tinggi kaktus tunggal pada s = 1
 const CACTUS_D_W     = 46;  // px lebar kaktus ganda pada s = 1
 const CACTUS_D_H     = 40;  // px tinggi kaktus ganda pada s = 1
-const MIN_GAP_SEC    = 1.25;// detik minimum antar rintangan (selalu bisa dilompati)
+const MIN_GAP_SEC    = 1.25; // jeda minimum antar rintangan, tidak menyusut saat kecepatan naik
+const FIRST_OBS_DELAY_SEC = 2.8;
 
 // ── Jump-feel ────────────────────────────────────────────────────
 const JUMP_BUFFER_MS = 100; // ms: lompat yang ditekan sblm mendarat tetap jalan
@@ -171,42 +172,25 @@ export default {
       };
     });
 
-    // ── RNG bersama untuk rintangan ───────────────────────────────
+    // ── RNG bersama & jadwal waktu untuk rintangan ────────────────
     const rng = makeLCG(Math.floor(Math.random() * 0x100000000));
+    let obstacleTimer = FIRST_OBS_DELAY_SEC;
 
-    // Antrian rintangan bersama: [{scrollAt, type}]
-    const obsQueue  = [];
-    let   scrollPx  = 0;        // px total yang sudah discroll
-    let   nextAt    = SPEED_INIT * 2.8; // rintangan pertama muncul setelah jeda awal yang cukup
-
-    function queueNext() {
-      const minGap = speed * MIN_GAP_SEC;
-      nextAt += minGap + rng() * minGap * 0.9;
-      obsQueue.push({ scrollAt: nextAt, type: rng() < 0.5 ? 'single' : 'double' });
-    }
-
-    // Isi buffer awal
-    for (let i = 0; i < 12; i++) queueNext();
-
-    // Terapkan antrian ke semua lintasan hidup
-    function flushQueue() {
-      while (obsQueue.length && obsQueue[0].scrollAt <= scrollPx) {
-        const item = obsQueue.shift();
-        queueNext(); // pertahankan isi antrian
-
-        for (const lane of lanes) {
-          if (lane.dead) continue;
-          const { s, groundY } = lane;
-          const cW = item.type === 'double' ? CACTUS_D_W * s : CACTUS_S_W * s;
-          const cH = item.type === 'double' ? CACTUS_D_H * s : CACTUS_S_H * s;
-          lane.obstacles.push({
-            x:    W + 15,
-            y:    groundY - cH,
-            w:    cW,
-            h:    cH,
-            type: item.type,
-          });
-        }
+    // Rintangan yang sama muncul di semua lintasan agar adil.
+    function spawnObstacle() {
+      const type = rng() < 0.5 ? 'single' : 'double';
+      for (const lane of lanes) {
+        if (lane.dead) continue;
+        const { s, groundY } = lane;
+        const cW = type === 'double' ? CACTUS_D_W * s : CACTUS_S_W * s;
+        const cH = type === 'double' ? CACTUS_D_H * s : CACTUS_S_H * s;
+        lane.obstacles.push({
+          x: W + 15,
+          y: groundY - cH,
+          w: cW,
+          h: cH,
+          type,
+        });
       }
     }
 
@@ -293,8 +277,11 @@ export default {
       speed    = Math.min(SPEED_MAX, SPEED_INIT + elapsed * SPEED_ACC);
 
       const dScroll = speed * dt;
-      scrollPx += dScroll;
-      flushQueue();
+      obstacleTimer -= dt;
+      while (obstacleTimer <= 0) {
+        spawnObstacle();
+        obstacleTimer += MIN_GAP_SEC + rng() * MIN_GAP_SEC * 0.9;
+      }
 
       for (const lane of lanes) {
         if (lane.dead) continue;

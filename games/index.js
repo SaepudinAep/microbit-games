@@ -15,5 +15,6 @@ import pecahbalok from './pecahbalok.js';
 import kejarlabirin from './kejarlabirin.js';
 import bomberman from './bomberman.js';
 import petualangkoin from './petualangkoin.js';
+import towerbalance from './towerbalance.js';
 
-export const games = [pingpong, spaceinvaders, tankbattle, endlessracer, dinorush, flappybird, maze, catchstar, sumoarena, tugofwar, hillclimb, cacingrakus, pecahbalok, kejarlabirin, bomberman, petualangkoin];
+export const games = [pingpong, spaceinvaders, tankbattle, endlessracer, dinorush, flappybird, maze, catchstar, sumoarena, tugofwar, hillclimb, cacingrakus, pecahbalok, kejarlabirin, bomberman, petualangkoin, towerbalance];

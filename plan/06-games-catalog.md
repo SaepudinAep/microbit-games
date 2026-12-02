@@ -25,6 +25,7 @@ Dokumen ini adalah **indeks/registry** game yang terdaftar di platform (`games/i
 | 14 | `kejarlabirin` | Kejar Labirin | 🟡 | 1P, 2P, 4P | `games/kejarlabirin.js` | [plan/games/kejarlabirin.md](games/kejarlabirin.md) |
 | 15 | `bomberman` | Bomberman | 💣 | 1P (vs AI), 2P, 4P | `games/bomberman.js` | [plan/games/bomberman.md](games/bomberman.md) |
 | 16 | `petualangkoin` | Petualang Koin | 🪙 | 1P, 2P, 4P | `games/petualangkoin.js` | [plan/games/petualangkoin.md](games/petualangkoin.md) |
+| 17 | `towerbalance` | Menara Seimbang (Tower Balance) | 🏗️ | 1P, 2P, 4P | `games/towerbalance.js` | [plan/games/towerbalance.md](games/towerbalance.md) |
 
 > **Konvensi umum** (lihat `01-core-kernel.md`): kernel meneruskan angka standar `0#`–`9#` + `99#` berlabel pemain;
 > **arti angka bersifat milik tiap game** (*deterministic commands*). Semua game memakai ready-state: permainan
@@ -247,6 +248,12 @@ Permainan arkade arena ledak retro multi-pemain (1, 2, atau 4 pemain) di kanvas 
 ## 16. Petualang Koin (games/petualangkoin.js)
 
 Permainan petualangan platformer aksi retro multi-pemain (1, 2, atau 4 pemain) di kanvas 1280x720 bergulir horizontal side-scrolling (panjang 5200 px). Menampilkan karakter petualang bertopi, optimasi lompatan ramah anak dengan *Air Momentum Lock*, *Coyote Time*, dan *Jump Buffer*, balok interaktif ('?' koin/item dan bata), musuh klasik Goomba & Koopa yang dapat diinjak atau ditabrak bintang kebal, power-up Jamur Super dan Bintang Pelangi, tiang bendera finis bertingkat, serta sistem Gelembung Penyelamat (*Catch-Up Bubble*) anti-tertinggal saat pemain jatuh atau tertinggal kamera. Rincian: [plan/games/petualangkoin.md](games/petualangkoin.md).
+
+---
+
+## 17. Menara Seimbang (Tower Balance) (games/towerbalance.js)
+
+Permainan menyusun menara arkade retro multi-pemain (1, 2, atau 4 pemain) di kanvas 1280x720 dengan tata letak jalur vertikal adaptif per pemain aktif dan garis pemisah jelas. Menampilkan crane bandul pembawa balok, gravitasi dan koreksi udara (`3#`/`4#`), pendaratan **PAS** (`<10 px`, snap + efek emas + `+50` + pulihkan kemiringan), pendaratan off-center (`>=35%` overlap, `+20` + akumulasi bias/wobble pada meter stabilitas hijau/kuning/merah), mekanika roboh 3 lantai teratas (`<35%` overlap atau kemiringan `>25°`, `-30`, tegakkan sisa menara tanpa game over), balok **Steel** lebih lebar tiap kelipatan 5 lantai (`+100` & meredam wobble), hembusan angin ringan mulai lantai 10, kamera scroll independen setelah 5 lantai dengan latar berjenjang (rumput, kota, awan, bintang), batas waktu 90 detik, evaluasi 1–3 bintang pada mode Solo, serta efek suara chiptune 8-bit square-wave. Rincian: [plan/games/towerbalance.md](games/towerbalance.md).
 
 ## Panduan Menjaga Dokumentasi
 

@@ -28,7 +28,7 @@ Balap *endless scroller* *top-down*: pemain menyusuri jalan 4 jalur dan menghind
 | **Mobil pemain** | 36×60 px, kecepatan geser `320 px/dtk`, warna & label mengikuti slot fisik (P1 #4b83ff, P2 #ff9a2e, P3 #3ccf8e, P4 #b98cff) |
 | **Halangan** | 36×60 px, 6 warna, kecepatan relatif acak (0.65–1.1×) |
 | **Scroll** | Mulai `220 px/dtk`, naik `14 px/dtk` tiap detik, maks `600 px/dtk` |
-| **Spawn** | Interval mulai 1.4 dtk, memendek ke min 0.6 dtk seiring waktu |
+| **Spawn** | Interval mulai 1.4 dtk, memendek ke min 0.6 dtk; posisi halangan diacak secara horizontal di dalam lajur dan lajur yang sama tidak muncul berturut-turut |
 | **Posisi mulai** | Tersebar merata di jalan: $x = \text{ROAD\_LEFT} + (i + 0.5) \times \frac{\text{ROAD\_W}}{N} - \frac{\text{CAR\_W}}{2}$ (1P di tengah, 4P tepat di tiap 4 lajur) |
 
 ## Kontrol
@@ -43,6 +43,7 @@ Balap *endless scroller* *top-down*: pemain menyusuri jalan 4 jalur dan menghind
 ## Mekanik & Audio
 
 - Tabrakan dengan halangan → mobil hancur (tanda 💥 di lokasi crash), catat waktu `survived`.
+- Halangan tidak selalu berada tepat di tengah lajur; variasi posisi horizontal membuat bahu jalan tidak menjadi tempat aman untuk diam terus-menerus.
 - 1P: berakhir saat mobil hancur → tampil durasi bertahan.
 - Multipemain (2P, 3P, 4P): berakhir saat **semua** mobil hancur → tampil pemenang dengan durasi bertahan terlama (atau seri bila waktu selisih < 80 ms).
 - Mobil hanya bisa berpindah antar lajur dalam batas jalan (diclamp ke `ROAD_LEFT..ROAD_RIGHT-CAR_W`).

@@ -57,7 +57,10 @@ const RECIPES = {
   explode: { kind: 'noise', filterFrom: 1200, filterTo: 200, dur: 0.25 },
   hurt:    { kind: 'slide', wave: 'sawtooth', from: 200, to: 80, dur: 0.3 },
   powerup: { kind: 'slide', wave: 'triangle', from: 400, to: 1200, dur: 0.2 },
-  start:   { kind: 'notes', wave: 'sine',     freqs: [440, 554, 659], noteDur: 0.09 }
+  start:   { kind: 'notes', wave: 'sine',     freqs: [440, 554, 659], noteDur: 0.09 },
+  swing:   { kind: 'slide', wave: 'square',   from: 240, to: 360, dur: 0.06 },
+  perfect: { kind: 'notes', wave: 'square',   freqs: [659, 880, 1175], noteDur: 0.065 },
+  collapse:{ kind: 'slide', wave: 'square',   from: 320, to: 85, dur: 0.28 }
 };
 
 function unlock() {
