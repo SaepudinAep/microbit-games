@@ -38,7 +38,7 @@ const SLOT_COLORS = {
 
 const ROAD_CONFIG = [
   { row: 7, direction: 1, speed: 105, gap: 120, widths: [92, 116, 92], kind: 'car' },
-  { row: 8, direction: -1, speed: 138, gap: 145, widths: [150, 112], kind: 'truck' },
+  { row: 8, direction: -1, speed: 138, gap: 145, widths: [150, 112, 130], kind: 'truck' },
   { row: 9, direction: 1, speed: 176, gap: 130, widths: [82, 98, 82], kind: 'racer' },
   { row: 10, direction: -1, speed: 98, gap: 130, widths: [122, 94, 122], kind: 'car' }
 ];
@@ -349,35 +349,27 @@ export default {
       else if (cmd === '4') startHop(frog, 1, 0);
     }
 
+    function advanceLane(lane, delta) {
+      for (const item of lane.objects) {
+        item.x += delta;
+        if (lane.direction > 0 && item.x >= WIDTH) {
+          const leftmost = Math.min(...lane.objects.filter(other => other !== item).map(other => other.x));
+          item.x = Math.min(-item.w, leftmost - item.w - lane.gap);
+        } else if (lane.direction < 0 && item.x + item.w <= 0) {
+          const rightmost = Math.max(...lane.objects.filter(other => other !== item).map(other => other.x + other.w));
+          item.x = Math.max(WIDTH, rightmost + lane.gap);
+        }
+      }
+    }
+
     function updateMovingLanes(dt) {
       const multiplier = speedScale();
       for (const lane of trafficLanes) {
-        const delta = lane.direction * lane.speed * multiplier * dt;
-        for (const vehicle of lane.objects) {
-          vehicle.x += delta;
-          if (lane.direction > 0 && vehicle.x > WIDTH + vehicle.w) {
-            const leftmost = Math.min(...lane.objects.filter(item => item !== vehicle).map(item => item.x));
-            vehicle.x = leftmost - vehicle.w - lane.gap;
-          } else if (lane.direction < 0 && vehicle.x + vehicle.w < -vehicle.w) {
-            const rightmost = Math.max(...lane.objects.filter(item => item !== vehicle).map(item => item.x + item.w));
-            vehicle.x = rightmost + lane.gap;
-          }
-        }
+        advanceLane(lane, lane.direction * lane.speed * multiplier * dt);
       }
-
       for (const lane of riverLanes) {
         lane.phase += dt;
-        const delta = lane.direction * lane.speed * multiplier * dt;
-        for (const object of lane.objects) {
-          object.x += delta;
-          if (lane.direction > 0 && object.x > WIDTH + object.w) {
-            const leftmost = Math.min(...lane.objects.filter(item => item !== object).map(item => item.x));
-            object.x = leftmost - object.w - lane.gap;
-          } else if (lane.direction < 0 && object.x + object.w < -object.w) {
-            const rightmost = Math.max(...lane.objects.filter(item => item !== object).map(item => item.x + item.w));
-            object.x = rightmost + lane.gap;
-          }
-        }
+        advanceLane(lane, lane.direction * lane.speed * multiplier * dt);
       }
     }
 

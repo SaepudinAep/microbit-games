@@ -17,15 +17,15 @@ Tenis meja klasik berorientasi vertikal (aspek 3:4, 600×800). Player 1 di bawah
 | `1p` | 1 Player | Lawan komputer | 1 |
 | `2p` | 2 Player | Dua pemain berhadapan | 2 |
 
-## Opsi Kecepatan Bola (In-Game)
+## Opsi Level / Kecepatan Bola (In-Game)
 
-Opsi kecepatan bola ditempatkan **langsung di dalam layar permainan (*in-game overlay*)** pada fase standby sebelum mulai, sehingga tampilan kartu game di lobi tetap bersih dan rapi:
+Opsi level ditempatkan **langsung di dalam layar permainan (*in-game overlay*)** pada fase standby sebelum mulai, sehingga tampilan kartu game di lobi tetap bersih dan rapi:
 
-| Opsi | Pilihan Nilai | Default | Efek |
-|---|---|---|---|
-| `speed` | `slow` (Lambat), `normal` (Normal), `fast` (Cepat) | `normal` | Mengatur kecepatan awal bola (280 / 380 / 480 px/dtk), batas pantulan maksimal, dan kecepatan bot AI |
+| Opsi | Pilihan Nilai | Perintah micro:bit | Default | Efek |
+|---|---|---|---|---|
+| `speed` | `slow` (**Mudah**), `normal` (**Normal**), `fast` (**Hard**) | `3#` = Mudah, `5#` = Normal, `4#` = Hard | `normal` | Mengatur kecepatan awal bola (280 / 380 / 480 px/dtk), batas pantulan maksimal, dan kecepatan bot AI |
 
-- **Pemilihan In-Game**: Dapat dipilih langsung dengan menyentuh/mengklik tombol `[ Lambat ]`, `[ Normal ]`, atau `[ Cepat ]` pada kanvas, atau dengan menekan tombol arah (`1`/`3` geser kiri, `2`/`4` geser kanan) pada micro:bit/keyboard saat di layar tunggu.
+- **Pemilihan In-Game**: Dapat dipilih langsung dengan menyentuh/mengklik tombol `[ Mudah (3) ]`, `[ Normal (5) ]`, atau `[ Hard (4) ]` pada kanvas, atau mengirim perintah `3#` (Mudah), `5#` (Normal), dan `4#` (Hard) pada micro:bit/keyboard saat di layar tunggu.
 - **Penyimpanan**: Pilihan tersimpan otomatis di `localStorage` (`opt_pingpong_speed`) sehingga preferensi pemain tetap terjaga antar sesi.
 
 ## Spesifikasi Teknis
@@ -43,9 +43,12 @@ Opsi kecepatan bola ditempatkan **langsung di dalam layar permainan (*in-game ov
 
 | Perintah | Aksi |
 |---|---|
-| `99#` | Mulai permainan (Player 1 saja — mulai hanya lewat `99#` atau klik layar) |
-| `1#` / `3#` | Paddle ke kiri |
-| `2#` / `4#` | Paddle ke kanan |
+| `99#` | Mulai permainan (Player 1 saja — atau sentuh/klik layar di luar tombol level) |
+| `3#` | Layar tunggu: pilih level **Mudah** • Saat bermain: paddle ke kiri |
+| `5#` | Layar tunggu: pilih level **Normal** • Saat bermain: diabaikan |
+| `4#` | Layar tunggu: pilih level **Hard** • Saat bermain: paddle ke kanan |
+| `1#` | Saat bermain: paddle ke kiri |
+| `2#` | Saat bermain: paddle ke kanan |
 | `0#` | Paddle berhenti |
 
 ## Fisika & Audio
@@ -57,5 +60,5 @@ Opsi kecepatan bola ditempatkan **langsung di dalam layar permainan (*in-game ov
 ## Lifecycle
 
 - `create({canvas, kernel, players, mode, finish, audio})` → `{stop}`.
-- Ready-state: menunggu aba-aba `99#`/`5#`/Enter/Spasi/klik dari Player 1.
+- Ready-state: menunggu aba-aba `99#` dari Player 1 (atau sentuh layar di luar tombol level). Perintah `3#`, `5#`, dan `4#` memilih level **Mudah**, **Normal**, dan **Hard**.
 - `finish()` dipanggil dengan **string** hasil saat salah satu pemain mencapai `WIN = 5`.

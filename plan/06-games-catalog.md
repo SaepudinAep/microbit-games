@@ -44,7 +44,7 @@ Tenis meja klasik berorientasi vertikal (aspek 3:4, 600×800). Player 1 di bawah
 | **Mode** | `1p` = *Lawan komputer* (players 1); `2p` = *Dua pemain berhadapan* (players 2) |
 | **Canva** | 600 × 800 |
 | **Paddle** | Panjang 110 px, tebal 16 px, kecepatan gerak 420 px/dtk |
-| **Bola** | Radius 9 px, kecepatan awal 280 / 380 / 480 px/dtk (opsi: Lambat, Normal, Cepat) |
+| **Bola** | Radius 9 px, kecepatan awal 280 / 380 / 480 px/dtk (level: Mudah, Normal, Hard) |
 | **Poin kemenangan** | `WIN = 5` |
 | **Posisi** | P1 (bawah): `y = H - EDGE - PH`; P2/AI (atas): `y = EDGE` |
 
@@ -52,10 +52,12 @@ Tenis meja klasik berorientasi vertikal (aspek 3:4, 600×800). Player 1 di bawah
 
 | Perintah | Aksi |
 |---|---|
-| `99#` | Mulai permainan (Player 1 saja) |
-| `5#` | Alternatif mulai |
-| `1#` / `3#` | Paddle ke kiri |
-| `2#` / `4#` | Paddle ke kanan |
+| `99#` | Mulai permainan (Player 1 saja, atau klik layar di luar tombol level) |
+| `3#` | Layar siap: pilih **Mudah** • Saat main: paddle ke kiri |
+| `5#` | Layar siap: pilih **Normal** • Saat main: diabaikan |
+| `4#` | Layar siap: pilih **Hard** • Saat main: paddle ke kanan |
+| `1#` | Saat main: paddle ke kiri |
+| `2#` | Saat main: paddle ke kanan |
 | `0#` | Paddle berhenti |
 
 **Fisika & audio:**
