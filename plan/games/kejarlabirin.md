@@ -44,12 +44,12 @@ Setiap pemain ditempatkan secara simetris di 4 sudut labirin:
 | **Kecepatan Pemain** | `175 px/dtk` | Kecepatan lincah dan terkontrol untuk anak TK & SD |
 | **Corner Snap Assist** | `12 px` | Membantu belokan mulus di persimpangan tanpa tersangkut dinding |
 | **Pre-Turn Buffer** | Otomatis | Menyimpan perintah belokan sebelum tiba tepat di sel persimpangan |
-| **Kecepatan Hantu Normal**| `115 px/dtk` | Lebih lambat dari pemain agar anak merasa aman dan adil |
-| **Kecepatan Hantu Biru**  | `80 px/dtk` | Melambat saat ketakutan (*Frightened*) |
+| **Kecepatan Hantu Normal**| `115 px/dtk` (2P/4P), `~81 px/dtk` (1P) | Hantu lebih pelan di mode solo untuk memberi waktu belajar |
+| **Kecepatan Hantu Biru**  | `80 px/dtk` (2P/4P), `56 px/dtk` (1P) | Melambat saat ketakutan (*Frightened*) |
 | **Kecepatan Hantu Eaten** | `280 px/dtk` | Mata meluncur cepat kembali ke sarang tengah |
 | **Durasi Game** | `90 detik` | Hitung mundur waktu permainan |
-| **Nyawa Awal** | `3 Nyawa` | Diwakili ikon ❤️ pada kartu HUD |
-| **Durasi Kebal** | `3.0 detik` | Efek kedip saat respawn di sudut awal pasca-tabrakan |
+| **Nyawa Awal** | `5` (1P), `3` (2P/4P) | Diwakili ikon ❤️ pada kartu HUD |
+| **Durasi Kebal** | `5 detik` (1P), `3 detik` (2P/4P) | Efek kedip saat respawn di sudut awal pasca-tabrakan |
 | **Titik Energi (Dots)** | `+10 poin` | Tersebar di seluruh lorong labirin |
 | **Pil Kekuatan (Pellet)**| `+30 poin` (4 buah) | Terletak di dekat 4 sudut; memicu 8 detik hantu biru ketakutan |
 | **Hantu Termakan** | `+100 poin` | Hantu yang dimakan berubah menjadi mata yang kembali ke sarang |
@@ -70,6 +70,8 @@ Setiap pemain ditempatkan secara simetris di 4 sudut labirin:
 ---
 
 ## Kontrol
+
+Petunjuk untuk pemain baru: Chomper bergerak sendiri; tekan arah untuk berbelok. Kumpulkan titik kuning, hindari hantu, dan kejar hantu biru setelah memakan pil besar. Mode 1P memakai hantu lebih lambat, lima nyawa, dan waktu kebal lebih lama.
 
 | Perintah | Aksi | Keterangan |
 |---|---|---|

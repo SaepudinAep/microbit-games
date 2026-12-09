@@ -325,6 +325,7 @@ class BrickManager {
 class Ball {
   constructor(ownerSlot, x, y, vx, vy, isExtra = false) {
     this.owner = ownerSlot; // Kepemilikan poin saat ini (1..4)
+    this.originSlot = ownerSlot; // Pemain yang menerima penalti jika bola utama jatuh
     this.x = x;
     this.y = y;
     this.vx = vx;
@@ -393,7 +394,7 @@ class Ball {
     this.y += this.vy * dt;
   }
 
-  draw(ctx, colorData) {
+  draw(ctx, colorData, originColorData) {
     if (!this.alive) return;
 
     ctx.save();
@@ -412,15 +413,22 @@ class Ball {
 
     // 2. Badan Bola
     if (this.fireballTimer > 0) {
-      // Bola Api (Pijar Api Oranye/Merah)
+      // Pijar api tetap terlihat, tetapi warna pemain tetap membedakan tiap bola.
       const grad = ctx.createRadialGradient(this.x, this.y, 1, this.x, this.y, this.r * 1.5);
-      grad.addColorStop(0, '#FEF08A');
-      grad.addColorStop(0.4, '#F97316');
-      grad.addColorStop(1, '#EF4444');
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.35, colorData.light);
+      grad.addColorStop(0.75, colorData.hex);
+      grad.addColorStop(1, '#F97316');
       ctx.fillStyle = grad;
+      ctx.shadowColor = '#F97316';
+      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.r * 1.25, 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = colorData.dark;
+      ctx.lineWidth = 2;
+      ctx.stroke();
     } else {
       // Bola Normal Mengkilap sesuai Warna Pemilik
       const grad = ctx.createRadialGradient(
@@ -443,6 +451,24 @@ class Ball {
       ctx.strokeStyle = colorData.dark;
       ctx.lineWidth = 1.5;
       ctx.stroke();
+    }
+
+    // Ring tetap menandai pemain asal walau warna skor berpindah saat bola dipantulkan.
+    ctx.strokeStyle = this.isExtra ? '#FACC15' : originColorData.hex;
+    ctx.lineWidth = this.isExtra ? 3 : 2;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r + (this.fireballTimer > 0 ? 7 : 3), 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (this.isExtra) {
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0F172A';
+      ctx.strokeText('+', this.x, this.y + 1);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('+', this.x, this.y + 1);
     }
 
     ctx.restore();
@@ -893,19 +919,20 @@ class GameEngine {
       // Bola Jatuh Keluar Batas Bawah Layar (Out of Bounds)
       if (ball.y - ball.r > CANVAS_HEIGHT) {
         if (ball.isExtra) {
-          // Bola ekstra dari Multi-ball langsung lenyap tanpa penalti
+          // Bola ekstra dari Multi-ball langsung lenyap tanpa penalti nyawa
           this.balls.splice(i, 1);
         } else {
-          // Bola utama pemain: kurangi nyawa & penalti skor
-          const curOwnerPad = this.paddles.find(p => p.slot === ball.owner);
-          if (curOwnerPad && curOwnerPad.lives > 0) {
-            curOwnerPad.lives--;
+          // Nyawa selalu dibebankan ke pemain asal, bukan pemain terakhir yang memantulkan.
+          const originPad = this.paddles.find(p => p.slot === ball.originSlot);
+          if (originPad && originPad.lives > 0) {
+            originPad.lives--;
             // Ramah anak TK/SD: poin tidak dipotong saat bola jatuh
             this.playAudio('hurt', { volume: 0.4 });
 
-            if (curOwnerPad.lives > 0) {
-              // Respawn menempel di paddle pemilik selama 1.5 detik
-              ball.attachTo(curOwnerPad);
+            if (originPad.lives > 0) {
+              // Bola utama kembali ke paddle asal; bola bonus tidak mengurangi nyawa.
+              ball.owner = ball.originSlot;
+              ball.attachTo(originPad);
             } else {
               // Pemain gugur
               ball.alive = false;
@@ -1077,6 +1104,8 @@ class GameEngine {
         if (p.expandTimer > 0) buffs += ' 🟢EXP';
         const hasFireball = this.balls.some(b => b.owner === p.slot && b.fireballTimer > 0);
         if (hasFireball) buffs += ' 🔥FIR';
+        const extraBalls = this.balls.filter(b => b.originSlot === p.slot && b.isExtra && b.alive).length;
+        if (extraBalls > 0) buffs += ` 🟡+${extraBalls}`;
 
         this.ctx.font = '12px sans-serif';
         this.ctx.fillStyle = '#F8FAFC';
@@ -1117,7 +1146,7 @@ class GameEngine {
       this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
       this.ctx.lineWidth = 2;
       this.ctx.beginPath();
-      this.ctx.roundRect(CANVAS_WIDTH / 2 - 380, CANVAS_HEIGHT / 2 - 150, 760, 300, 20);
+      this.ctx.roundRect(CANVAS_WIDTH / 2 - 460, CANVAS_HEIGHT / 2 - 180, 920, 360, 20);
       this.ctx.fill();
       this.ctx.stroke();
 
@@ -1125,20 +1154,29 @@ class GameEngine {
       this.ctx.fillStyle = '#FFFFFF';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText('🧱 Pecah Balok', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 75);
+      this.ctx.fillText('🧱 Pecah Balok', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 130);
+
+      this.ctx.font = '21px sans-serif';
+      this.ctx.fillStyle = '#38BDF8';
+      this.ctx.fillText('Pantulkan bola untuk menghancurkan balok.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 80);
 
       this.ctx.font = '19px sans-serif';
-      this.ctx.fillStyle = '#38BDF8';
-      this.ctx.fillText(`Kirim 99# dari micro:bit P${this.players[0]}, atau klik layar / Spasi untuk mulai`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
+      this.ctx.fillStyle = '#E2E8F0';
+      this.ctx.fillText('Gerakkan paddle: A / D atau panah kiri / kanan; micro:bit: miring kiri / kanan.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 40);
 
-      this.ctx.font = '14px sans-serif';
-      this.ctx.fillStyle = '#94A3B8';
-      this.ctx.fillText('Kontrol: Miring Kiri (3) / Kanan (4)  |  Datar (0) = Berhenti', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 35);
-      this.ctx.fillText('P1: A / D (atau Panah bila Solo)  |  P2: Panah Kiri / Kanan', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 65);
-
-      this.ctx.font = '13px sans-serif';
+      this.ctx.font = '18px sans-serif';
       this.ctx.fillStyle = '#FDE047';
-      this.ctx.fillText('💡 Tip: Pantulkan bola di ujung paddle untuk sudut tajam & tangkap kapsul power-up!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 100);
+      this.ctx.fillText('Ring warna = pemain asal. Warna isi = pemain terakhir memantulkan.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+      this.ctx.fillStyle = '#E2E8F0';
+      this.ctx.fillText('Ring emas + = bola bonus. Bola bonus yang jatuh tidak mengurangi nyawa.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 38);
+
+      this.ctx.font = '18px sans-serif';
+      this.ctx.fillStyle = '#FDE047';
+      this.ctx.fillText('🟢 Paddle lebar  •  🔴 Tembus balok  •  🟡 + Bola ekstra', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 78);
+
+      this.ctx.font = 'bold 20px sans-serif';
+      this.ctx.fillStyle = '#38BDF8';
+      this.ctx.fillText('Mulai: sentuh layar, tekan Enter/Spasi, atau tombol mulai P1.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 135);
 
       this.ctx.restore();
     }
@@ -1190,7 +1228,8 @@ class GameEngine {
 
     for (const b of this.balls) {
       const colorData = SLOT_COLORS[b.owner] || SLOT_COLORS[1];
-      b.draw(this.ctx, colorData);
+      const originColorData = SLOT_COLORS[b.originSlot] || SLOT_COLORS[1];
+      b.draw(this.ctx, colorData, originColorData);
     }
 
     for (const p of this.paddles) {

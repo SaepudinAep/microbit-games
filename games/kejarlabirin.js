@@ -34,6 +34,9 @@ const FRUIT_INTERVAL_SEC    = 20.0;// interval kemunculan buah bonus
 const FRUIT_DURATION_SEC    = 10.0;// durasi buah bertahan sebelum hilang
 const INITIAL_LIVES         = 3;   // nyawa awal per pemain
 const INVULN_DURATION_SEC   = 3.0; // durasi kebal pasca kena hantu
+const SOLO_LIVES            = 5;
+const SOLO_INVULN_DURATION  = 5.0;
+const SOLO_GHOST_SPEED_SCALE = 0.7;
 
 // Warna Khas Slot Platform
 const SLOT_COLORS = {
@@ -95,11 +98,13 @@ function buildFullMaze() {
 // ═══════════════════════════════════════════════════════════════════
 
 class Chomper {
-  constructor(slot, startC, startR) {
+  constructor(slot, startC, startR, maxLives = INITIAL_LIVES, invulnDuration = INVULN_DURATION_SEC) {
     this.slot = slot;
     this.colorData = SLOT_COLORS[slot] || SLOT_COLORS[1];
     this.startC = startC;
     this.startR = startR;
+    this.maxLives = maxLives;
+    this.invulnDuration = invulnDuration;
 
     this.x = OX + startC * CS + CS / 2;
     this.y = OY + startR * CS + CS / 2;
@@ -108,7 +113,7 @@ class Chomper {
     this.curDir = slot === 2 || slot === 3 ? 1 : 2; // arah awal hadap
     this.nextDir = this.curDir;
     this.score = 0;
-    this.lives = INITIAL_LIVES;
+    this.lives = this.maxLives;
     this.invulnTimer = 0;
     this.mouthAnim = 0;
     this.mouthSpeed = 8.0;
@@ -120,7 +125,7 @@ class Chomper {
     this.y = OY + this.startR * CS + CS / 2;
     this.curDir = this.slot === 2 || this.slot === 3 ? 1 : 2;
     this.nextDir = this.curDir;
-    this.invulnTimer = INVULN_DURATION_SEC;
+    this.invulnTimer = this.invulnDuration;
   }
 
   update(dt, isWallFn) {
@@ -267,12 +272,13 @@ class Chomper {
 // ═══════════════════════════════════════════════════════════════════
 
 class Ghost {
-  constructor(id, name, color, homeC, homeR) {
+  constructor(id, name, color, homeC, homeR, speedScale = 1) {
     this.id = id;
     this.name = name;
     this.baseColor = color;
     this.homeC = homeC;
     this.homeR = homeR;
+    this.speedScale = speedScale;
 
     this.x = OX + homeC * CS + CS / 2;
     this.y = OY + homeR * CS + CS / 2;
@@ -304,8 +310,8 @@ class Ghost {
     }
 
     // Tentukan Kecepatan Hantu
-    let currentSpeed = GHOST_SPEED_NORMAL;
-    if (this.state === 'frightened') currentSpeed = GHOST_SPEED_FRIGHT;
+    let currentSpeed = GHOST_SPEED_NORMAL * this.speedScale;
+    if (this.state === 'frightened') currentSpeed = GHOST_SPEED_FRIGHT * this.speedScale;
     else if (this.state === 'eaten') currentSpeed = GHOST_SPEED_EATEN;
 
     const curC = Math.floor((this.x - OX) / CS);
@@ -564,6 +570,10 @@ class GameEngine {
     this.countdownTimer = COUNTDOWN_SEC;
     this.wave = 1;
     this.floatingTexts = [];
+    this.isSolo = players.length === 1;
+    const maxLives = this.isSolo ? SOLO_LIVES : INITIAL_LIVES;
+    const invulnDuration = this.isSolo ? SOLO_INVULN_DURATION : INVULN_DURATION_SEC;
+    const ghostSpeedScale = this.isSolo ? SOLO_GHOST_SPEED_SCALE : 1;
 
     // Inisialisasi Peta Labirin & Titik
     this.rawMaze = buildFullMaze();
@@ -588,15 +598,15 @@ class GameEngine {
     // Inisialisasi Karakter Pemain
     this.chompers = players.map(slot => {
       const coord = SPAWN_COORDS[slot] || SPAWN_COORDS[1];
-      return new Chomper(slot, coord.c, coord.r);
+      return new Chomper(slot, coord.c, coord.r, maxLives, invulnDuration);
     });
 
     // Inisialisasi 4 Hantu NPC AI di sekitar sarang tengah (r=8, c=13..17)
     this.ghosts = [
-      new Ghost(1, 'Blinky', '#EF4444', 15, 7), // Merah
-      new Ghost(2, 'Pinky',  '#F472B6', 14, 8), // Merah Muda
-      new Ghost(3, 'Inky',   '#38BDF8', 16, 8), // Biru Muda
-      new Ghost(4, 'Clyde',  '#F59E0B', 15, 8)  // Oranye
+      new Ghost(1, 'Blinky', '#EF4444', 15, 7, ghostSpeedScale), // Merah
+      new Ghost(2, 'Pinky',  '#F472B6', 14, 8, ghostSpeedScale), // Merah Muda
+      new Ghost(3, 'Inky',   '#38BDF8', 16, 8, ghostSpeedScale), // Biru Muda
+      new Ghost(4, 'Clyde',  '#F59E0B', 15, 8, ghostSpeedScale)  // Oranye
     ];
 
     // Input Kernel Listener
@@ -1053,7 +1063,7 @@ class GameEngine {
         statusStr = '💀 GUGUR';
       } else {
         let hearts = '';
-        for (let i = 0; i < INITIAL_LIVES; i++) hearts += (i < ch.lives) ? '❤️' : '💔';
+        for (let i = 0; i < ch.maxLives; i++) hearts += (i < ch.lives) ? '❤️' : '💔';
         if (ch.invulnTimer > 0) hearts += ' 🛡️KEBAL';
         this.ctx.font = '12px sans-serif';
         this.ctx.fillStyle = '#F8FAFC';
@@ -1076,7 +1086,7 @@ class GameEngine {
       this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
       this.ctx.lineWidth = 2;
       this.ctx.beginPath();
-      this.ctx.roundRect(CANVAS_WIDTH / 2 - 380, CANVAS_HEIGHT / 2 - 150, 760, 300, 20);
+      this.ctx.roundRect(CANVAS_WIDTH / 2 - 440, CANVAS_HEIGHT / 2 - 190, 880, 380, 20);
       this.ctx.fill();
       this.ctx.stroke();
 
@@ -1084,20 +1094,33 @@ class GameEngine {
       this.ctx.fillStyle = '#FDE047';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText('🟡 Kejar Labirin (Pac-Man)', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 75);
+      this.ctx.fillText('🟡 Kejar Labirin', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 140);
+
+      this.ctx.font = '22px sans-serif';
+      this.ctx.fillStyle = '#38BDF8';
+      this.ctx.fillText('Tekan arah untuk berbelok. Chomper berjalan sendiri.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 85);
+
+      this.ctx.font = '20px sans-serif';
+      this.ctx.fillStyle = '#E2E8F0';
+      this.ctx.fillText('Panah / W A S D / arah micro:bit (2P: P1 Panah, P2 W A S D).', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 45);
+
+      this.ctx.font = '21px sans-serif';
+      this.ctx.fillStyle = '#FDE047';
+      this.ctx.fillText('Kumpulkan titik kuning dan hindari hantu.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 5);
+      this.ctx.fillStyle = '#E2E8F0';
+      this.ctx.fillText('Pil besar membuat hantu takut—kejar hantu biru!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 40);
 
       this.ctx.font = '19px sans-serif';
-      this.ctx.fillStyle = '#38BDF8';
-      this.ctx.fillText(`Kirim 99# dari micro:bit P${this.players[0]}, atau klik layar / Spasi untuk mulai`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
+      this.ctx.fillStyle = this.isSolo ? '#86EFAC' : '#94A3B8';
+      this.ctx.fillText(
+        this.isSolo ? 'Mode 1 pemain: hantu lebih pelan dan kamu punya 5 nyawa.' : 'Mode bersama: kumpulkan poin terbanyak sebelum waktu habis.',
+        CANVAS_WIDTH / 2,
+        CANVAS_HEIGHT / 2 + 80
+      );
 
-      this.ctx.font = '14px sans-serif';
-      this.ctx.fillStyle = '#94A3B8';
-      this.ctx.fillText('Kontrol: Atas (1), Bawah (2), Kiri (3), Kanan (4)  |  Datar (0) = Jalan Terus', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 35);
-      this.ctx.fillText('Keyboard: 1P bebas Panah/WASD  |  2P: P1 Panah, P2 WASD', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 65);
-
-      this.ctx.font = '13px sans-serif';
+      this.ctx.font = 'bold 20px sans-serif';
       this.ctx.fillStyle = '#FDE047';
-      this.ctx.fillText('💡 Tip: Makan Pil Kuning Besar untuk mengubah hantu jadi biru & buru mereka (+100 poin)!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 100);
+      this.ctx.fillText('Mulai: sentuh layar, tekan Enter/Spasi, atau tombol mulai P1.', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 140);
 
       this.ctx.restore();
     }

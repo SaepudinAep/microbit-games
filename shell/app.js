@@ -16,6 +16,7 @@ const warnedGames = new Set();
 const stage = $('.stage');
 const monBtn = $('#mon');
 const monCloseBtn = $('#monClose');
+const monLobbyBtn = $('#monLobby');
 
 function show(name){
   for (const k in screens) screens[k].classList.toggle('on', k === name);
@@ -23,9 +24,17 @@ function show(name){
 
   const mon = $('#monitor');
   if (name === 'game') {
-    mon.classList.remove('on'); // saat di game, monitor hanya muncul sebagai drawer
+    mon.classList.remove('on', 'lobby-drawer'); // saat di game, monitor hanya muncul sebagai drawer
   } else {
-    mon.classList.toggle('on', name !== 'home');
+    mon.classList.remove('drawer', 'lobby-drawer', 'open', 'on');
+    if (monCloseBtn) monCloseBtn.style.display = 'none';
+  }
+  if (monLobbyBtn) {
+    const available = name === 'connect' || name === 'pick';
+    monLobbyBtn.classList.toggle('visible', available);
+    monLobbyBtn.classList.remove('active');
+    monLobbyBtn.setAttribute('aria-expanded', 'false');
+    monLobbyBtn.setAttribute('aria-label', 'Buka monitor masukan');
   }
 }
 
@@ -211,6 +220,7 @@ function startGame(game, mode){
   // Pindahkan monitor ke dalam .stage sebagai laci drawer
   const mon = $('#monitor');
   if (mon && stage) {
+    mon.classList.remove('lobby-drawer');
     mon.classList.add('drawer');
     mon.classList.remove('open', 'on');
     stage.appendChild(mon);
@@ -239,7 +249,7 @@ function toLobby(){
   // Kembalikan monitor ke dalam container <main>
   const mon = $('#monitor');
   if (mon) {
-    mon.classList.remove('drawer', 'open');
+    mon.classList.remove('drawer', 'lobby-drawer', 'open');
     const mainEl = $('main');
     if (mainEl) mainEl.appendChild(mon);
   }
@@ -252,12 +262,24 @@ function toLobby(){
 // Toggle laci drawer monitor di dalam stage game
 function toggleMonitorDrawer(){
   const mon = $('#monitor');
-  if (!mon || !mon.classList.contains('drawer')) return;
+  if (!mon) return;
+  if (!mon.classList.contains('drawer')) {
+    if (document.body.classList.contains('in-game')) return;
+    mon.classList.add('lobby-drawer');
+  }
   const isOpen = mon.classList.toggle('open');
   if (monBtn) monBtn.classList.toggle('active', isOpen);
+  if (monLobbyBtn) {
+    monLobbyBtn.classList.toggle('active', isOpen);
+    monLobbyBtn.setAttribute('aria-expanded', String(isOpen));
+    monLobbyBtn.setAttribute('aria-label', isOpen ? 'Tutup monitor masukan' : 'Buka monitor masukan');
+  }
+  if (monCloseBtn && mon.classList.contains('lobby-drawer'))
+    monCloseBtn.style.display = isOpen ? '' : 'none';
 }
 
 if (monBtn) monBtn.onclick = toggleMonitorDrawer;
+if (monLobbyBtn) monLobbyBtn.onclick = toggleMonitorDrawer;
 if (monCloseBtn) monCloseBtn.onclick = toggleMonitorDrawer;
 
 // Tutup laci monitor dengan tombol Esc
@@ -267,6 +289,13 @@ window.addEventListener('keydown', e => {
     if (mon && mon.classList.contains('open')) {
       mon.classList.remove('open');
       if (monBtn) monBtn.classList.remove('active');
+      if (monLobbyBtn) {
+        monLobbyBtn.classList.remove('active');
+        monLobbyBtn.setAttribute('aria-expanded', 'false');
+        monLobbyBtn.setAttribute('aria-label', 'Buka monitor masukan');
+      }
+      if (monCloseBtn && mon.classList.contains('lobby-drawer'))
+        monCloseBtn.style.display = 'none';
     }
   }
 });

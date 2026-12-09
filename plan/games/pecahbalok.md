@@ -35,18 +35,20 @@ Permainan arkade aksi retro multi-pemain (*competitive breakout / arkanoid battl
 | **Kecepatan Paddle** | `420 px/dtk` | Kecepatan geser mulus membantu menangkap bola |
 | **Interaksi Antar Paddle** | *Non-blocking ghost overlap* | Paddle dapat saling menembus tanpa benturan fisik |
 | **Kecepatan Bola** | Base `290 px/dtk`, Max `380 px/dtk` | Kecepatan santai ramah refleks anak; radius 13 px jelas terlihat di PID |
-| **Sistem Bola** | 1 bola awal per pemain | Bola dapat dipantulkan oleh paddle mana pun & berganti warna kepemilikan |
+| **Sistem Bola** | 1 bola utama per pemain | Ring warna tetap menunjukkan pemain asal; warna isi bola mengikuti pemain yang terakhir memantulkan |
 | **Grid Balok** | 14 kolom × 6 baris (84 balok/wave) | Mulai di Y = 85 px (di bawah area aman HUD) |
 | **Jenis Balok** | Normal (1 hit, 10 pt), Baja (2 hit, 25 pt), Emas (1 hit, 50 pt) | Emas berpeluang 80% menjatuhkan power-up |
 | **Durasi Game** | `90 detik` | Hitung mundur waktu pertandingan |
 | **Nyawa Awal** | `5 Nyawa` | Diwakili 5 ikon ❤️ pada kartu HUD agar tidak cepat game over |
-| **Penalti Bola Jatuh** | -1 Nyawa (Tanpa penalti poin) | Poin tidak dikurangi agar anak tidak putus asa; respawn 1.0 dtk |
-| **Kapsul Power-Up** | 45% peluang jatuh (kecepatan 110 px/dtk) | **EXPAND** (🟢 15s), **MULTI-BALL** (🟡 +1 bola), **FIREBALL** (🔴 10s tembus balok) |
+| **Penalti Bola Jatuh** | Bola utama: -1 nyawa pemain asal; bola bonus: tanpa penalti | Poin tidak dikurangi; bola utama kembali ke paddle asal setelah 1.0 dtk |
+| **Kapsul Power-Up** | 45% peluang jatuh (kecepatan 110 px/dtk) | **EXPAND** (🟢 15s), **MULTI-BALL** (🟡 +1 bola bonus dengan ring `+`), **FIREBALL** (🔴 10s tembus balok) |
 | **Warna Khas Slot** | P1 Merah (`#EF4444`), P2 Biru (`#3B82F6`), P3 Hijau (`#22C55E`), P4 Kuning (`#EAB308`) | Sesuai slot fisik controller platform |
 
 ---
 
 ## Kontrol
+
+Ring warna pada bola utama tetap menunjukkan pemain asal walaupun warna isi bola berubah mengikuti pemain yang terakhir memantulkannya. Bola bonus Multi-Ball memiliki ring emas dan tanda `+`; jika jatuh, bola bonus hilang tanpa mengurangi nyawa. Setiap bola utama hanya mengurangi satu nyawa milik pemain asalnya.
 
 | Perintah | Aksi | Keterangan |
 |---|---|---|
