@@ -173,7 +173,10 @@ function renderPick(){
 
     const modeRow = el('div', 'mode-buttons');
     g.modes.forEach(m => {
-      const shortLabel = `${m.players}P`;
+      const dupPlayers = g.modes.filter(x => x.players === m.players).length > 1;
+      const shortLabel = dupPlayers
+        ? (m.id === '2v2' ? '2v2' : m.id === 'ffa' ? '4P FFA' : m.label)
+        : `${m.players}P`;
       const b = el('button', 'mode-btn', shortLabel);
       b.disabled = n < m.players;
       b.title = n < m.players
